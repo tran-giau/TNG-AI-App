@@ -1,4 +1,4 @@
-name: Build TNG AI 1.0 Android APK
+name: Build TNG AI Android APK (Flutter V257)
 
 on:
   push:
@@ -62,12 +62,12 @@ jobs:
       - name: Build Release APK
         run: flutter build apk --release
 
-      - name: Prepare APK artifact
-        run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/TNG-AI-1.0-release.apk
+      - name: Prepare TNG AI.apk
+        run: cp build/app/outputs/flutter-apk/app-release.apk "build/app/outputs/flutter-apk/TNG AI.apk"
 
-      - name: Upload TNG-AI-1.0-release.apk
+      - name: Upload TNG AI.apk
         uses: actions/upload-artifact@v4
         with:
-          name: TNG-AI-1.0-APK
-          path: build/app/outputs/flutter-apk/TNG-AI-1.0-release.apk
+          name: TNG AI
+          path: "build/app/outputs/flutter-apk/TNG AI.apk"
           retention-days: 30
