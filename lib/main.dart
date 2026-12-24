@@ -32,15 +32,11 @@ class TngAiApp extends StatelessWidget {
           ),
         );
         return MaterialApp(
-          title: 'TNG AI 1.0',
+          title: 'TNG AI',
           debugShowCheckedModeBanner: false,
-          theme: TngTheme.build(false),
+          theme: TngTheme.build(true),
           darkTheme: TngTheme.build(false),
           themeMode: state.isLightMode ? ThemeMode.light : ThemeMode.dark,
-          builder: (context, child) => Theme(
-            data: TngTheme.build(state.isLightMode),
-            child: child ?? const SizedBox.shrink(),
-          ),
           home: HomeChatScreen(state: state),
         );
       },

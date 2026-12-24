@@ -1,7 +1,7 @@
 name: tng_ai
-description: "TNG AI 1.0 - Sieu Tro Ly Ao (Flutter GPU Liquid Glass)"
+description: "TNG AI 1.0 - Sieu Tro Ly Ao (Flutter GPU Liquid Glass 1:1 V257)"
 publish_to: 'none'
-version: 1.0.256+256
+version: 1.0.257+258
 
 environment:
   sdk: '>=3.4.0 <4.0.0'

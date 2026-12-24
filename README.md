@@ -1,19 +1,12 @@
-# TNG AI 1.0 — Flutter (Dart) Native GPU Edition
+# TNG AI — Bản Flutter (Dart) GPU 1:1 theo V257
 
-Phiên bản viết lại **TNG AI 1.0** bằng **Flutter (Dart)** thuần GPU (Impeller Engine 60–120fps), không dùng WebView, không còn hiện tượng giật lag hay chớp kính mờ trên điện thoại.
+Ứng dụng Android thuần Flutter (GPU Impeller) mô phỏng đồng bộ 1:1 giao diện và tính năng của **TNG AI V257**:
+- Nền không gian 5 lớp (`TngAmbientStage`) chuyển sắc mượt theo từng màn hình (Trang chủ, Chat, Tìm kiếm, Thư viện, Sổ ghi chú) ở cả chế độ Sáng và Tối.
+- Thanh tiêu đề nổi chuẩn V257: nút tròn `≡` + viên thuốc `TNG AI 1.0` bên trái; cụm viên thuốc hợp nhất **Chuông thông báo + vạch ngăn + Avatar** bên phải.
+- Toàn bộ menu 3 chấm (Lịch sử trò chuyện, Sổ ghi chú, Tin nhắn AI, Hành động đã lên lịch) và các menu thả (`+`, `Công cụ`, `Model`, `Cài đặt`) đều dùng kính mờ trong suốt GPU chuẩn PC, neo đúng vị trí chạm và bung thu bằng lò xo vật lý.
+- Đầy đủ tính năng: 4 chế độ AI, TNG AI Live quả cầu Siri 3D, Sổ ghi chú có thanh định dạng, Thư viện ảnh, Hòm thư, Thông báo, Hành động đã lên lịch, Quản lý tài khoản ID 6 số, Thời tiết – Lịch – Đồng hồ.
 
-## Cách lấy file `.apk` trong 3 phút (KHÔNG cần cài Android Studio)
-
-1. Tạo một kho lưu trữ (Repository) mới trên GitHub (ví dụ `TNG-AI-Flutter`).
-2. Giải nén toàn bộ file trong `TNGAI_Flutter_Android.zip` và đẩy lên kho đó (nhớ giữ thư mục `.github/workflows/build-apk.yml`).
-3. Vào tab **Actions** trên GitHub → chọn workflow **Build TNG AI 1.0 Android APK** → chờ 3–4 phút build xong → kéo xuống mục **Artifacts** để tải **`TNG-AI-1.0-APK`** (chứa file `TNG-AI-1.0-release.apk`) về điện thoại cài trực tiếp.
-
-## Tự build trên máy tính (nếu có Flutter SDK)
-
-```bash
-flutter create --org com.tngai --project-name tng_ai --platforms android .
-cp -f android_override/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
-cp -rf android_override/res/* android/app/src/main/res/
-flutter pub get
-flutter build apk --release
-```
+## Cách build `TNG AI.apk` tự động bằng GitHub Actions
+1. Giải nén và đẩy toàn bộ nội dung gói này lên một kho GitHub mới (hoặc kho Flutter sẵn có).
+2. Vào tab **Actions** → chọn workflow **Build TNG AI Android APK (Flutter V257)** chờ hiện tích xanh (~3 phút).
+3. Tải mục **Artifacts → `TNG AI`** về giải nén lấy tệp **`TNG AI.apk`** để cài trực tiếp lên điện thoại Android.

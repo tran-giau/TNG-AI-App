@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/tng_models.dart';
 import '../services/ai_service.dart';
+import '../theme/tng_theme.dart';
 
 class AppState extends ChangeNotifier {
   late SharedPreferences _prefs;
@@ -14,7 +15,10 @@ class AppState extends ChangeNotifier {
   String? activeTool;
   String userTier = 'Basic';
   String customInstruction = '';
+  bool personalIntelligenceEnabled = true;
   bool isGenerating = false;
+
+  TngViewType currentView = TngViewType.home;
 
   List<TngAccount> accounts = [];
   List<ChatSession> sessions = [];
@@ -23,6 +27,9 @@ class AppState extends ChangeNotifier {
   List<MailLetter> letters = [];
   List<NotifItem> notifications = [];
   List<ScheduledRoutine> routines = [];
+  List<Map<String, String>> activityLogs = [];
+  List<Map<String, String>> publicLinks = [];
+
   Map<String, String> privacyPerms = {
     'Vị trí': 'Hỏi mỗi lần',
     'Micro': 'Khi dùng ứng dụng',
@@ -59,12 +66,18 @@ class AppState extends ChangeNotifier {
     return urls.reversed.toList();
   }
 
+  void setView(TngViewType view) {
+    currentView = view;
+    notifyListeners();
+  }
+
   Future<void> init() async {
     _prefs = await SharedPreferences.getInstance();
     isLightMode = (_prefs.getString('tng_theme') ?? 'dark') == 'light';
     selectedModel = _prefs.getString('tng_model') ?? 'Pro';
     userTier = _prefs.getString('tng_tier') ?? 'Basic';
     customInstruction = _prefs.getString('tng_instruction') ?? '';
+    personalIntelligenceEnabled = _prefs.getBool('tng_personal_intel') ?? true;
 
     final rawAcc = _prefs.getString('tng_accounts');
     if (rawAcc != null && rawAcc.isNotEmpty) {
@@ -107,43 +120,58 @@ class AppState extends ChangeNotifier {
 
   String get _uid => activeAccount.id;
 
+  String _nowStamp() {
+    final n = DateTime.now();
+    String pad(int v) => v.toString().padLeft(2, '0');
+    return '${pad(n.hour)}:${pad(n.minute)} • ${pad(n.day)}/${pad(n.month)}/${n.year}';
+  }
+
   Future<void> _loadUserScopedData() async {
-    sessions = _readList('tng_sess_$_uid', ChatSession.fromJson);
+    sessions = _readList('tng_sessions_$_uid', ChatSession.fromJson);
     notes = _readList('tng_notes_$_uid', NoteItem.fromJson);
-    letters = _readList('tng_mail_$_uid', MailLetter.fromJson);
-    notifications = _readList('tng_notif_$_uid', NotifItem.fromJson);
+    letters = _readList('tng_letters_$_uid', MailLetter.fromJson);
+    notifications = _readList('tng_notifs_$_uid', NotifItem.fromJson);
     routines = _readList('tng_routines_$_uid', ScheduledRoutine.fromJson);
-    currentSessionId = null;
+    activityLogs = _readStringMapList('tng_activity_$_uid');
+    publicLinks = _readStringMapList('tng_publinks_$_uid');
+
+    if (activityLogs.isEmpty) {
+      activityLogs = [
+        {
+          'title': 'Phiên đăng nhập hiện tại',
+          'detail': 'Tài khoản ${activeAccount.name} (ID ${activeAccount.id}) • TNG AI 1.0 Android',
+          'time': _nowStamp(),
+          'type': 'current',
+        },
+      ];
+      await _saveActivityLogs();
+    }
 
     if (letters.isEmpty) {
       letters = [
         const MailLetter(
-          id: 'welcome_flutter_1',
-          title: 'Chào mừng đến với TNG AI 1.0 Native GPU',
+          id: 'welcome_v257',
+          title: 'Chào mừng đến với TNG AI 1.0 V257',
           body:
-              'Chúc mừng bạn đã nâng cấp TNG AI sang phiên bản Flutter (Dart) thuần GPU!\n\n'
-              'Toàn bộ giao diện Liquid Glass iOS 27, hiệu ứng lò xo bung/thu 0.02 ↔ 1, thanh bên kính mờ, Hòm thư, Sổ ghi chú và Trợ lý AI trực tuyến đều được vẽ trực tiếp bằng GPU giúp vận hành mượt mà 60–120fps trên điện thoại.',
-          footer: 'Thân ái, Admin Trần Giàu',
-          timeLabel: 'HÔM NAY',
+              'Xin chào bạn!\n\nBạn đang trải nghiệm phiên bản TNG AI 1.0 Flutter GPU V257 — thiết kế đồng bộ 1:1 theo giao diện kính mờ Liquid Glass iOS 27 với toàn bộ menu 3 chấm trong suốt mượt 120fps.\n\nKhám phá ngay TNG AI Live, Sổ ghi chú, Thư viện, Thời tiết – Lịch – Đồng hồ và hệ thống 4 chế độ thông minh.',
+          footer: 'Trân trọng,\nĐội ngũ TNG AI',
+          timeLabel: 'Hôm nay',
           icon: '✨',
-          colorStart: 0xFF1F4B99,
-          colorEnd: 0xFF6B3FA0,
+          colorStart: 0xFF1D4ED8,
+          colorEnd: 0xFF7C3AED,
           isRead: false,
         ),
         const MailLetter(
-          id: 'tips_tng_2',
-          title: 'Mẹo dùng nhanh TNG AI trên di động',
+          id: 'tips_v257',
+          title: 'Mẹo dùng chế độ Tư duy & Pro',
           body:
-              '• Chọn 4 chế độ thông minh (Nhanh, Tư duy, Pro, Ultra) ngay trên thanh nhập liệu.\n'
-              '• Chọn công cụ Tạo hình ảnh để vẽ tranh AI độ phân giải 1024×1024.\n'
-              '• Nhấn TNG Live để kích hoạt quả cầu ánh sáng GPU toàn màn hình.\n'
-              '• Vuốt trái trên thẻ thư hoặc thông báo để xóa nhanh.',
-          footer: 'Đội ngũ TNG AI 1.0',
-          timeLabel: 'HỆ THỐNG',
+              'Bạn có thể chuyển nhanh giữa 4 chế độ (Nhanh, Tư duy, Pro, TNG AI Ultra) ngay trên thanh nhập liệu.\n\nNhấn nút + để đính kèm tệp/ảnh, nút Công cụ để mở Canvas, Deep Research, Tạo hình ảnh, Tạo nhạc hoặc bật Trí thông minh cá nhân.',
+          footer: 'TNG AI Team',
+          timeLabel: 'Hôm qua',
           icon: '🚀',
-          colorStart: 0xFF0E6BA8,
-          colorEnd: 0xFF16A085,
-          isRead: false,
+          colorStart: 0xFF0F766E,
+          colorEnd: 0xFF2563EB,
+          isRead: true,
         ),
       ];
       await _saveLetters();
@@ -152,9 +180,9 @@ class AppState extends ChangeNotifier {
     if (notifications.isEmpty) {
       notifications = [
         const NotifItem(
-          id: 'notif_welcome',
-          title: 'TNG AI 1.0 Flutter đã sẵn sàng',
-          body: 'Động cơ đồ họa GPU 120fps và kính mờ Liquid Glass đã được kích hoạt.',
+          id: 'n_welcome',
+          title: 'TNG AI 1.0 V257 đã sẵn sàng',
+          body: 'Giao diện Liquid Glass 1:1 và các menu 3 chấm trong suốt GPU đã kích hoạt.',
           timeLabel: 'Vừa xong',
           category: 'system',
           isRead: false,
@@ -162,15 +190,30 @@ class AppState extends ChangeNotifier {
       ];
       await _saveNotifications();
     }
+
+    currentSessionId = null;
+    currentView = TngViewType.home;
   }
 
   List<T> _readList<T>(String key, T Function(Map<String, dynamic>) fromJson) {
     final raw = _prefs.getString(key);
     if (raw == null || raw.isEmpty) return [];
     try {
-      return (jsonDecode(raw) as List)
-          .whereType<Map<String, dynamic>>()
-          .map(fromJson)
+      final list = jsonDecode(raw) as List;
+      return list.whereType<Map<String, dynamic>>().map(fromJson).toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  List<Map<String, String>> _readStringMapList(String key) {
+    final raw = _prefs.getString(key);
+    if (raw == null || raw.isEmpty) return [];
+    try {
+      final list = jsonDecode(raw) as List;
+      return list
+          .whereType<Map>()
+          .map((e) => e.map((k, v) => MapEntry(k.toString(), v.toString())))
           .toList();
     } catch (_) {
       return [];
@@ -182,7 +225,7 @@ class AppState extends ChangeNotifier {
         jsonEncode(accounts.map((e) => e.toJson()).toList()),
       );
   Future<void> _saveSessions() => _prefs.setString(
-        'tng_sess_$_uid',
+        'tng_sessions_$_uid',
         jsonEncode(sessions.map((e) => e.toJson()).toList()),
       );
   Future<void> _saveNotes() => _prefs.setString(
@@ -190,17 +233,56 @@ class AppState extends ChangeNotifier {
         jsonEncode(notes.map((e) => e.toJson()).toList()),
       );
   Future<void> _saveLetters() => _prefs.setString(
-        'tng_mail_$_uid',
+        'tng_letters_$_uid',
         jsonEncode(letters.map((e) => e.toJson()).toList()),
       );
   Future<void> _saveNotifications() => _prefs.setString(
-        'tng_notif_$_uid',
+        'tng_notifs_$_uid',
         jsonEncode(notifications.map((e) => e.toJson()).toList()),
       );
   Future<void> _saveRoutines() => _prefs.setString(
         'tng_routines_$_uid',
         jsonEncode(routines.map((e) => e.toJson()).toList()),
       );
+  Future<void> _saveActivityLogs() =>
+      _prefs.setString('tng_activity_$_uid', jsonEncode(activityLogs));
+  Future<void> _savePublicLinks() =>
+      _prefs.setString('tng_publinks_$_uid', jsonEncode(publicLinks));
+
+  Future<void> logActivity(String title, String detail, {String type = 'info'}) async {
+    activityLogs.insert(0, {
+      'title': title,
+      'detail': detail,
+      'time': _nowStamp(),
+      'type': type,
+    });
+    if (activityLogs.length > 40) {
+      activityLogs = activityLogs.sublist(0, 40);
+    }
+    await _saveActivityLogs();
+    notifyListeners();
+  }
+
+  Future<String> createPublicLink(ChatSession s) async {
+    final slug = s.id.replaceAll('sess_', '');
+    final url = 'https://tng.ai/share/$slug';
+    publicLinks.removeWhere((e) => e['url'] == url);
+    publicLinks.insert(0, {
+      'title': s.title,
+      'url': url,
+      'time': _nowStamp(),
+    });
+    await _savePublicLinks();
+    await logActivity('Tạo liên kết công khai', s.title);
+    notifyListeners();
+    return url;
+  }
+
+  Future<void> removePublicLink(String url) async {
+    publicLinks.removeWhere((e) => e['url'] == url);
+    await _savePublicLinks();
+    notifyListeners();
+  }
 
   // Theme / Model / Tool / Tier / Instruction
   Future<void> setLightMode(bool light) async {
@@ -220,19 +302,27 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> setPersonalIntelligence(bool enabled) async {
+    personalIntelligenceEnabled = enabled;
+    await _prefs.setBool('tng_personal_intel', enabled);
+    notifyListeners();
+  }
+
   Future<void> setUserTier(String tier) async {
     userTier = tier;
     await _prefs.setString('tng_tier', tier);
-    pushNotification(
+    await pushNotification(
       'Nâng cấp gói $tier thành công',
       'Tài khoản ${activeAccount.name} hiện đang sử dụng đặc quyền $tier.',
     );
+    await logActivity('Cập nhật gói thuê bao', 'Chuyển sang gói $tier');
     notifyListeners();
   }
 
   Future<void> setCustomInstruction(String text) async {
     customInstruction = text;
     await _prefs.setString('tng_instruction', text);
+    await logActivity('Cập nhật Trí thông minh cá nhân', text.isEmpty ? 'Đã xóa chỉ dẫn' : text);
     notifyListeners();
   }
 
@@ -302,11 +392,13 @@ class AppState extends ChangeNotifier {
   // Chat sessions
   void startNewChat() {
     currentSessionId = null;
+    currentView = TngViewType.home;
     notifyListeners();
   }
 
   void openSession(String id) {
     currentSessionId = id;
+    currentView = TngViewType.chat;
     notifyListeners();
   }
 
@@ -329,7 +421,25 @@ class AppState extends ChangeNotifier {
 
   Future<void> deleteSession(String id) async {
     sessions.removeWhere((s) => s.id == id);
-    if (currentSessionId == id) currentSessionId = null;
+    if (currentSessionId == id) {
+      currentSessionId = null;
+      if (currentView == TngViewType.chat) currentView = TngViewType.home;
+    }
+    await _saveSessions();
+    notifyListeners();
+  }
+
+  Future<void> deleteMessage(String msgId) async {
+    final s = currentSession;
+    if (s == null) return;
+    final idx = sessions.indexWhere((x) => x.id == s.id);
+    if (idx == -1) return;
+    final nextMsgs = s.messages.where((m) => m.id != msgId).toList();
+    if (nextMsgs.isEmpty) {
+      await deleteSession(s.id);
+      return;
+    }
+    sessions[idx] = s.copyWith(messages: nextMsgs);
     await _saveSessions();
     notifyListeners();
   }
@@ -379,6 +489,7 @@ class AppState extends ChangeNotifier {
         );
       }
     }
+    currentView = TngViewType.chat;
     _sortSessions();
     isGenerating = true;
     notifyListeners();
@@ -396,7 +507,7 @@ class AppState extends ChangeNotifier {
       activeTool: activeTool,
       history: historyBefore,
       userName: activeAccount.name,
-      customInstruction: customInstruction,
+      customInstruction: personalIntelligenceEnabled ? customInstruction : '',
     );
 
     final aiMsg = ChatMessage(
@@ -474,6 +585,17 @@ class AppState extends ChangeNotifier {
       );
     }
     _sortNotes();
+    await _saveNotes();
+    notifyListeners();
+  }
+
+  Future<void> renameNote(String id, String newTitle) async {
+    final i = notes.indexWhere((n) => n.id == id);
+    if (i == -1 || newTitle.trim().isEmpty) return;
+    notes[i] = notes[i].copyWith(
+      title: newTitle.trim(),
+      updatedAt: DateTime.now().millisecondsSinceEpoch,
+    );
     await _saveNotes();
     notifyListeners();
   }
@@ -556,6 +678,20 @@ class AppState extends ChangeNotifier {
     );
     await _saveRoutines();
     await pushNotification('Đã lên lịch mới', '$name ($repeat - $timeStr)', category: 'routine');
+    notifyListeners();
+  }
+
+  Future<void> updateRoutine(String id, String name, String repeat, String timeStr) async {
+    final i = routines.indexWhere((r) => r.id == id);
+    if (i == -1) return;
+    routines[i] = ScheduledRoutine(
+      id: routines[i].id,
+      name: name.trim().isEmpty ? routines[i].name : name.trim(),
+      repeat: repeat,
+      timeStr: timeStr,
+      enabled: routines[i].enabled,
+    );
+    await _saveRoutines();
     notifyListeners();
   }
 
