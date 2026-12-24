@@ -1,0 +1,27 @@
+name: tng_ai
+description: "TNG AI 1.0 - Sieu Tro Ly Ao (Flutter GPU Liquid Glass)"
+publish_to: 'none'
+version: 1.0.256+256
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  http: ^1.2.2
+  shared_preferences: ^2.3.2
+  image_picker: ^1.1.2
+  flutter_markdown: ^0.7.3+1
+  flutter_tts: ^4.0.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icon/app_icon.png
