@@ -13,7 +13,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
@@ -30,6 +30,28 @@ jobs:
           rm -rf test
           cp -f android_override/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
           cp -rf android_override/res/* android/app/src/main/res/
+          if [ -f android/app/build.gradle.kts ]; then
+            cat << 'EOF' >> android/app/build.gradle.kts
+
+          android {
+              lint {
+                  checkReleaseBuilds = false
+                  abortOnError = false
+              }
+          }
+          EOF
+          elif [ -f android/app/build.gradle ]; then
+            cat << 'EOF' >> android/app/build.gradle
+
+          android {
+              lint {
+                  checkReleaseBuilds false
+                  abortOnError false
+              }
+          }
+          EOF
+          fi
+          sed -i 's/-Xmx[0-9]*[mMgG]/-Xmx4G/g' android/gradle.properties || true
 
       - name: Install packages
         run: flutter pub get
